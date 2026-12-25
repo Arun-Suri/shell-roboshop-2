@@ -13,7 +13,31 @@ SCRIPT_DIR=$PWD
 
 mkdir -p $LOGS_FOLDER
 echo "Script started executing at: $(date)"| tee -a $LOG_FILE
-#app_setup(){}
+
+app_setup(){
+    id roboshop
+    if [ $? -ne 0 ]
+    then
+        useradd --system --home /app --shell /sbin/nologin --comment "roboshop system user" roboshop &>>$LOG_FILE
+        VALIDATE $? "Create roboshop system user"
+    else
+        echo -e "System user roboshop already created... $Y SKIPPING"$N
+    fi
+
+    mkdir -p /app 
+    VALIDATE $? "Creating app directory"
+
+    curl -o /tmp/$app_name.zip https://roboshop-artifacts.s3.amazonaws.com/$app_name-v3.zip &>>$LOG_FILE
+    VALIDATE $? "Downloading $app_name"
+
+    rm -rf /app/*
+    cd /app 
+    VALIDATE $? "Moving to app directory"
+
+    unzip /tmp/$app_name.zip &>>$LOG_FILE
+    VALIDATE $? "Unzipping $app_name"
+
+}
 
 nodejs_setup(){
     dnf module disable nodejs -y &>>$LOG_FILE
@@ -24,6 +48,20 @@ nodejs_setup(){
 
     dnf install nodejs -y &>>$LOG_FILE
     VALIDATE $? "Installing nodejs:20"
+
+    npm install &>>$LOG_FILE
+    VALIDATE $? "Install Dependencies"
+}
+
+systemd_setup(){
+    cp $SCRIPT_DIR/$app_name.service /etc/systemd/system/$app_name.service 
+    VALIDATE $? "Copying $app_name service"
+
+    systemctl daemon-reload &>>$LOG_FILE
+    systemctl enable $app_name &>>$LOG_FILE
+    systemctl start $app_name &>>$LOG_FILE
+    VALIDATE $? "starting $app_name"
+
 }
 
 check_root(){
