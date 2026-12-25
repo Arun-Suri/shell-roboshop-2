@@ -37,3 +37,4 @@ VALIDATE $? "Copying nginx.conf file"
 systemctl restart nginx &>>$LOG_FILE
 VALIDATE $? "Restarting nginx"
 
+print_time

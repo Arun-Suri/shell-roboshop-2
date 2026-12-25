@@ -84,6 +84,20 @@ VALIDATE(){
     fi
 }
 
+maven_setup(){
+
+    dnf install maven -y &>>"$LOG_FILE"
+    VALIDATE $? "Installing Maven and Java"
+
+    echo "Building shipping JAR with Maven (this can take a few minutes on t3.micro)..." | tee -a "$LOG_FILE"
+    mvn clean package &>>"$LOG_FILE"
+    VALIDATE $? "Packaging the shipping application"
+
+    mv target/shipping-1.0.jar /app/shipping.jar &>>"$LOG_FILE"
+    VALIDATE $? "Moving and renaming Jar file"
+        
+}
+
 print_time(){
     END_TIME=$(date +%s)
     TOTAL_TIME=$(($END_TIME - $START_TIME))
