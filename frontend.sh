@@ -1,7 +1,7 @@
 #!/bin/bash
 
 source ./common.sh
-app_name=catalogue
+app_name=frontend
 
 check_root
 
