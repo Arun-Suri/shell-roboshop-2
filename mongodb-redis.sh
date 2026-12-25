@@ -1,7 +1,7 @@
 #!/bin/bash
 
 source ./common.sh
-app_name=mongodb
+app_name=mongodb-redis
 
 check_root
 
