@@ -13,7 +13,7 @@ SCRIPT_DIR=$PWD
 
 mkdir -p $LOGS_FOLDER
 echo "Script started executing at: $(date)"| tee -a $LOG_FILE
-app_setup(){}
+#app_setup(){}
 
 nodejs_setup(){
     dnf module disable nodejs -y &>>$LOG_FILE
